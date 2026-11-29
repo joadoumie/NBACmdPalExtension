@@ -72,7 +72,9 @@ Check the playoff picture at a glance:
 - **Reigning champion** tagged with a gold 🏆 badge
 - **Team logos** on every row
 
-> **New in 0.0.7.0:** fixes games and standings sometimes showing "No games found." or an empty list when opened in the first few minutes of an hour.
+> **New in 0.0.8.0:** when a newer version is waiting in the Microsoft Store, an **Update available** item appears at the top of the NBA commands and the Games and Standings lists. Press Enter to open the Store page and update.
+>
+> **0.0.7.0:** fixes games and standings sometimes showing "No games found." or an empty list when opened in the first few minutes of an hour.
 >
 > **0.0.6.0:**
 > - **Choose your commands.** Command Palette Settings → Extensions → NBA Command Palette Extension now lets you reorder the commands for games, standings, and roster players: click a command to pick it up, then drop it where you want it. The first runs on Enter, the second on Ctrl+Enter.

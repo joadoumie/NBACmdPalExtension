@@ -24,6 +24,7 @@ internal sealed partial class ViewGamesDynamicPage : DynamicListPage, IDisposabl
     private static readonly HttpClient _httpClient = new();
     private readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
     private readonly SettingsManager _settings;
+    private readonly StoreUpdateChecker _updates;
     private readonly List<(Game Game, DateTime Date, string DateLabel)> _games = [];
     private List<(ListItem Item, DateTime Date, string DateLabel)> _lastGames = [];
     private volatile bool _itemsStale;
@@ -46,10 +47,12 @@ internal sealed partial class ViewGamesDynamicPage : DynamicListPage, IDisposabl
                $"&userab=18";
     }
 
-    public ViewGamesDynamicPage(SettingsManager settings)
+    public ViewGamesDynamicPage(SettingsManager settings, StoreUpdateChecker updates)
     {
         _settings = settings;
         _settings.SettingsChanged += Settings_SettingsChanged;
+        _updates = updates;
+        _updates.UpdateFound += Updates_UpdateFound;
 
         Icon = NbaIcons.LeagueLogo;
         Title = "View Games";
@@ -62,6 +65,8 @@ internal sealed partial class ViewGamesDynamicPage : DynamicListPage, IDisposabl
         _itemsStale = true;
         RaiseItemsChanged();
     }
+
+    private void Updates_UpdateFound(object? sender, EventArgs args) => RaiseItemsChanged();
 
     private void RebuildItems()
     {
@@ -129,10 +134,10 @@ internal sealed partial class ViewGamesDynamicPage : DynamicListPage, IDisposabl
 
         if (items.Count == 0 && string.IsNullOrEmpty(searchText))
         {
-            return [new ListItem(new NoOpCommand()) { Title = "No games found." }];
+            items.Add(new ListItem(new NoOpCommand()) { Title = "No games found." });
         }
 
-        return items.ToArray();
+        return _updates.WithUpdateItem(items.ToArray(), searchText);
     }
 
     private async Task FetchGamesAsync()
@@ -218,6 +223,7 @@ internal sealed partial class ViewGamesDynamicPage : DynamicListPage, IDisposabl
     {
         // HttpClient is static and shared, so we don't dispose it here
         _settings.SettingsChanged -= Settings_SettingsChanged;
+        _updates.UpdateFound -= Updates_UpdateFound;
     }
 }
 
