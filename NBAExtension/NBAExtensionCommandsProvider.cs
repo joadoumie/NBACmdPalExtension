@@ -13,6 +13,7 @@ namespace NBAExtension;
 public partial class NBAExtensionCommandsProvider : CommandProvider
 {
     private readonly SettingsManager _settings = new();
+    private readonly StoreUpdateChecker _updates = new();
     private readonly ICommandItem[] _commands;
 
     // Return more commands like GH links etc. 
@@ -31,13 +32,23 @@ public partial class NBAExtensionCommandsProvider : CommandProvider
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         Settings = new CommandOrderSettingsPage(_settings);
         _commands = [
-            new CommandItem(new ViewGamesDynamicPage(_settings)) { Title = "View NBA Games", Icon = NbaIcons.LeagueLogo, MoreCommands = GetAboutContextItems() },
-            new CommandItem(new ViewStandingsDynamicPage(_settings)) { Title = "View NBA Standings", Icon = NbaIcons.LeagueLogo, MoreCommands = GetAboutContextItems() },
+            new CommandItem(new ViewGamesDynamicPage(_settings, _updates)) { Title = "View NBA Games", Icon = NbaIcons.LeagueLogo, MoreCommands = GetAboutContextItems() },
+            new CommandItem(new ViewStandingsDynamicPage(_settings, _updates)) { Title = "View NBA Standings", Icon = NbaIcons.LeagueLogo, MoreCommands = GetAboutContextItems() },
         ];
+
+        // Once the Store reports an update, list it first among the extension's commands.
+        _updates.UpdateFound += (_, _) => RaiseItemsChanged();
+        _updates.CheckIfDue();
     }
 
     public override ICommandItem[] TopLevelCommands()
     {
+        _updates.CheckIfDue();
+        if (_updates.UpdateItem is { } updateItem)
+        {
+            return [updateItem, .. _commands];
+        }
+
         return _commands;
     }
 

@@ -21,16 +21,20 @@ internal sealed partial class ViewStandingsDynamicPage : DynamicListPage, IDispo
 {
     private static readonly HttpClient _httpClient = new();
     private readonly SettingsManager _settings;
+    private readonly StoreUpdateChecker _updates;
     private readonly Dictionary<string, List<(StandingsEntry Entry, int Seed)>> _standings = new();
     private DateTime _lastFetch = DateTime.MinValue;
     private const string EspnStandingsUrl = "https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings?region=us&lang=en&contentorigin=espn&type=1&level=2";
 
-    public ViewStandingsDynamicPage(SettingsManager settings)
+    public ViewStandingsDynamicPage(SettingsManager settings, StoreUpdateChecker updates)
     {
         _settings = settings;
+        _updates = updates;
 
-        // Items are built per GetItems call, so a refresh is enough to pick up a new command order.
+        // Items are built per GetItems call, so a refresh is enough to pick up a new command order
+        // or show a newly found Store update.
         _settings.SettingsChanged += Settings_SettingsChanged;
+        _updates.UpdateFound += Settings_SettingsChanged;
 
         Icon = NbaIcons.LeagueLogo;
         Title = "View NBA Standings";
@@ -130,10 +134,10 @@ internal sealed partial class ViewStandingsDynamicPage : DynamicListPage, IDispo
 
         if (items.Count == 0)
         {
-            return [new ListItem(new NoOpCommand()) { Title = "No standings data found." }];
+            items.Add(new ListItem(new NoOpCommand()) { Title = "No standings data found." });
         }
 
-        return items.ToArray();
+        return _updates.WithUpdateItem(items.ToArray(), searchText);
     }
 
     private async Task FetchStandingsAsync()
@@ -213,6 +217,7 @@ internal sealed partial class ViewStandingsDynamicPage : DynamicListPage, IDispo
     {
         // HttpClient is static and shared, so we don't dispose it here
         _settings.SettingsChanged -= Settings_SettingsChanged;
+        _updates.UpdateFound -= Settings_SettingsChanged;
     }
 }
 
