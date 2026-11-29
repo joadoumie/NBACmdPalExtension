@@ -72,7 +72,9 @@ Check the playoff picture at a glance:
 - **Reigning champion** tagged with a gold 🏆 badge
 - **Team logos** on every row
 
-> **New in 0.0.6.0:**
+> **New in 0.0.7.0:** fixes games and standings sometimes showing "No games found." or an empty list when opened in the first few minutes of an hour.
+>
+> **0.0.6.0:**
 > - **Choose your commands.** Command Palette Settings → Extensions → NBA Command Palette Extension now lets you reorder the commands for games, standings, and roster players: click a command to pick it up, then drop it where you want it. The first runs on Enter, the second on Ctrl+Enter.
 > - Games now open **Team / Game Leaders on Enter**; the ESPN game page moves to **Ctrl+Enter**. Prefer the old behavior? Move "View on ESPN" back to the top in settings.
 >
