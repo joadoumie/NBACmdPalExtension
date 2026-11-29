@@ -51,7 +51,7 @@ internal sealed partial class ViewStandingsDynamicPage : DynamicListPage, IDispo
     {
         IsLoading = true;
         var delta = DateTime.UtcNow - _lastFetch;
-        if (delta.Minutes > 5)
+        if (delta.TotalMinutes > 5)
         {
             var task = FetchStandingsAsync();
             task.ConfigureAwait(false);

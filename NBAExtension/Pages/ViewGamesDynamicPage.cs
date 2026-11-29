@@ -83,7 +83,7 @@ internal sealed partial class ViewGamesDynamicPage : DynamicListPage, IDisposabl
     {
         IsLoading = true;
         var delta = DateTime.UtcNow - _lastFetch;
-        if (delta.Minutes > 5)
+        if (delta.TotalMinutes > 5)
         {
             var task = FetchGamesAsync();
             task.ConfigureAwait(false);
